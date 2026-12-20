@@ -169,13 +169,22 @@ jobs:
             https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz \
             | tar -xJf - -C "$THEOS/toolchain"
 
+          mkdir -p "$THEOS/sdks"
+          curl -fsSL \
+            https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz \
+            | tar -xJf - -C "$THEOS/sdks"
+
           test -x "$THEOS/toolchain/linux/iphone/bin/clang"
+          test -d "$THEOS/sdks/iPhoneOS16.5.sdk"
 
           echo "THEOS=$THEOS" >> "$GITHUB_ENV"
           echo "$THEOS/bin" >> "$GITHUB_PATH"
 
-          echo "Toolchain installed:"
+          echo "Toolchain:"
           "$THEOS/toolchain/linux/iphone/bin/clang" --version
+
+          echo "SDK:"
+          ls -d "$THEOS/sdks/"*.sdk
 
       - name: Clone Open in YouTube (Safari Extension)
         run: |
@@ -230,6 +239,10 @@ jobs:
           echo "THEOS=$THEOS"
           test -x "$THEOS/toolchain/linux/iphone/bin/clang" || {
             echo "::error::Theos clang toolchain is missing"
+            exit 1
+          }
+          test -d "$THEOS/sdks/iPhoneOS16.5.sdk" || {
+            echo "::error::Theos iPhoneOS SDK is missing"
             exit 1
           }
 
